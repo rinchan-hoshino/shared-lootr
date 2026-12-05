@@ -5,6 +5,13 @@ plugins {
 
 def root = rootProject
 def unobfuscated = root.minecraft_version.startsWith('26.')
+if (unobfuscated) {
+    // MC 26.2+ uses Mojang-hosted LWJGL builds (e.g. 3.4.1-mojang-*) on libraries.minecraft.net;
+    // pre-registering MavenCentralLWJGL prevents Loom 1.14.10 from exclusively locking org.lwjgl to Maven Central.
+    repositories {
+        mavenCentral { name = 'MavenCentralLWJGL' }
+    }
+}
 apply plugin: unobfuscated ? 'net.fabricmc.fabric-loom' : 'fabric-loom'
 
 loom.interfaceInjection.getIsEnabled().set(false)
@@ -33,6 +40,8 @@ sourceSets {
         if (apiLayer == 'v120') {
             java.srcDir file('src/v120/java')
             resources.srcDir file('src/v120/resources')
+        } else {
+            java.srcDir file('src/v121plus/java')
         }
         compileClasspath += modmenuStub.output
     }

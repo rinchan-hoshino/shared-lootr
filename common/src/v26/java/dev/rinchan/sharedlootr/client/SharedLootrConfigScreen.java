@@ -20,7 +20,7 @@ public final class SharedLootrConfigScreen extends Screen {
     public SharedLootrConfigScreen(Screen parent) {
         super(Component.translatable("screen.shared_lootr.title"));
         this.parent = parent;
-        SharedLootrConfig cfg = SharedLootrConfig.get();
+        SharedLootrConfig cfg = SharedLootrConfig.local();
         this.sharingMode = cfg.sharingMode();
         this.soloPlayersSharePool = cfg.soloPlayersSharePool();
     }

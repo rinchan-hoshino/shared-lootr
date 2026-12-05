@@ -10,16 +10,23 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.Consumer;
 
 /**
  * Runtime configuration stored at {@code config/shared_lootr.toml} with zero external dependencies.
+ * Distinguishes local disk configuration ({@link #local()}) from an optional multiplayer server
+ * override ({@link #applyRemoteOverride(SharingMode, boolean)}), with {@link #get()} returning the
+ * effective configuration in force.
  */
 public final class SharedLootrConfig {
     public static final String FILE_NAME = SharedLootr.MOD_ID + ".toml";
     private static final Logger LOGGER = LoggerFactory.getLogger(SharedLootr.MOD_NAME);
 
     private static volatile SharedLootrConfig active = defaults();
+    private static volatile SharedLootrConfig remoteOverride;
     private static volatile Path configPath;
+    private static volatile Consumer<SharedLootrConfig> localSaveListener;
+    private static volatile Runnable remoteChangeListener;
 
     private final SharingMode sharingMode;
     private final boolean soloPlayersSharePool;
@@ -33,8 +40,76 @@ public final class SharedLootrConfig {
         return new SharedLootrConfig(SharingMode.GLOBAL, false);
     }
 
+    /**
+     * Returns the currently effective configuration (server-synced override if connected to a
+     * multiplayer server that synced its config, otherwise the local disk configuration).
+     */
     public static SharedLootrConfig get() {
+        SharedLootrConfig override = remoteOverride;
+        return override != null ? override : active;
+    }
+
+    /**
+     * Returns the local disk-backed configuration (used by config screens and server broadcasts).
+     */
+    public static SharedLootrConfig local() {
         return active;
+    }
+
+    public static boolean hasRemoteOverride() {
+        return remoteOverride != null;
+    }
+
+    public static void setLocalSaveListener(Consumer<SharedLootrConfig> listener) {
+        localSaveListener = listener;
+    }
+
+    public static void setRemoteChangeListener(Runnable listener) {
+        remoteChangeListener = listener;
+    }
+
+    /**
+     * Applies an effective configuration synced from the connected server without modifying
+     * {@code config/shared_lootr.toml} or {@link #local()}.
+     *
+     * @return {@code true} if the effective configuration changed
+     */
+    public static synchronized boolean applyRemoteOverride(SharingMode sharingMode, boolean soloPlayersSharePool) {
+        SharedLootrConfig previousEffective = get();
+        SharedLootrConfig incoming = new SharedLootrConfig(
+                sharingMode != null ? sharingMode : SharingMode.GLOBAL,
+                soloPlayersSharePool);
+        remoteOverride = incoming;
+        boolean changed = !previousEffective.equals(incoming);
+        if (changed) {
+            notifyRemoteChange();
+        }
+        return changed;
+    }
+
+    /**
+     * Clears any server-synced override (e.g. when disconnecting from a server), restoring
+     * {@link #local()} as the effective configuration.
+     *
+     * @return {@code true} if a remote override was active and cleared
+     */
+    public static synchronized boolean clearRemoteOverride() {
+        SharedLootrConfig previousOverride = remoteOverride;
+        if (previousOverride == null) {
+            return false;
+        }
+        remoteOverride = null;
+        if (!previousOverride.equals(active)) {
+            notifyRemoteChange();
+        }
+        return true;
+    }
+
+    private static void notifyRemoteChange() {
+        Runnable listener = remoteChangeListener;
+        if (listener != null) {
+            listener.run();
+        }
     }
 
     public SharingMode sharingMode() {
@@ -82,6 +157,10 @@ public final class SharedLootrConfig {
         Path target = configPath;
         if (target != null) {
             writeFile(target, updated);
+        }
+        Consumer<SharedLootrConfig> listener = localSaveListener;
+        if (listener != null) {
+            listener.accept(updated);
         }
     }
 

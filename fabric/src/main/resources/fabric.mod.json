@@ -19,6 +19,9 @@
     "main": [
       "dev.rinchan.sharedlootr.fabric.SharedLootrFabric"
     ],
+    "client": [
+      "dev.rinchan.sharedlootr.fabric.client.SharedLootrFabricClient"
+    ],
     "modmenu": [
       "dev.rinchan.sharedlootr.fabric.client.SharedLootrModMenu"
     ]

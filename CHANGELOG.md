@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.0.3
+
+### Fixed
+- **S2C Effective Config Sync (All 10 Targets: 1.20.1 / 1.21.1 / 26.1.2 / 26.2 / 26.3)**: Added an optional 2-byte `shared_lootr:config_sync` packet synced from server to client on player login and host config save, with clean remote-override teardown on disconnect and automatic client chunk refresh on effective config change. Fixes multiplayer mismatches where clients defaulted to `GLOBAL` while servers ran `TEAMS` (causing containers to revert to unopened textures immediately on close). `SharedLootrConfigScreen` now edits `local()` disk config without being polluted by a remote server override.
+- **1.20.1 Forge & Fabric Container Visuals & Pool Projection**:
+  - Force immediate client chunk redraw on `LootrBarrelBlockEntity` data sync (`onDataPacket` on Forge, `load` on Fabric) so opened barrels update visually without waiting for chunk reload.
+  - Added missing pool UUID projection on `LootrShulkerBlockEntity.stopOpen`, `LootrChestMinecartEntity.addOpener`, `ChestUtil.handleLootSneak`, and `ChestUtil.handleLootCartSneak`.
+  - Fixed `ForgeMinecartOpenBroadcastMixin` targeting `startSeenByPlayer` instead of `startOpen` (eliminating cross-server broadcast leaks and restoring teammate open sync), tightened `ForgeMinecartOpenedConsumerMixin` method descriptors, scoped `handleLootCartSneak` `CloseCart` broadcasts to same-pool tracking players, and added `ServerStoppedEvent` cache cleanup on Forge.
+
 ## 2.0.2
 
 ### Added & Fixed

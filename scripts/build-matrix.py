@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build, audit, and run all 3 hard verification gates across Shared Lootr 2.0.2 targets."""
+"""Build, audit, and run all 3 hard verification gates across Shared Lootr 2.0.3 targets."""
 
 from __future__ import annotations
 

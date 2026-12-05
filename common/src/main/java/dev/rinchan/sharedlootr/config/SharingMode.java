@@ -30,6 +30,10 @@ public enum SharingMode {
         return this == GLOBAL ? TEAMS : GLOBAL;
     }
 
+    public static SharingMode fromOrdinal(int ordinal) {
+        return ordinal == TEAMS.ordinal() ? TEAMS : GLOBAL;
+    }
+
     public static SharingMode parse(String raw) {
         if (raw == null || raw.isBlank()) {
             return GLOBAL;

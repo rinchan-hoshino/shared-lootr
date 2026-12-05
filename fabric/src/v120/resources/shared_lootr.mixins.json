@@ -7,7 +7,9 @@
     "FabricChestDataMixin",
     "FabricMinecartOpenBroadcastMixin",
     "FabricMinecartOpenedConsumerMixin",
-    "FabricOpenedProjectionMixin"
+    "FabricMinecartOpenerProjectionMixin",
+    "FabricOpenedProjectionMixin",
+    "FabricShulkerStopOpenProjectionMixin"
   ],
   "client": [
     "client.FabricBarrelOpenedConsumerMixin",

@@ -11,7 +11,7 @@ import java.util.UUID;
 @Mixin(LootrChestMinecartEntity.class)
 public abstract class ForgeMinecartOpenedConsumerMixin {
     @ModifyArg(
-            method = {"startSeenByPlayer", "m_6457_"},
+            method = "startSeenByPlayer(Lnet/minecraft/server/level/ServerPlayer;)V",
             at = @At(value = "INVOKE", target = "Ljava/util/Set;contains(Ljava/lang/Object;)Z", remap = false),
             index = 0,
             require = 1

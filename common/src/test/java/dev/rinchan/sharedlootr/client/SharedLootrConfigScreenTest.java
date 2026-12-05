@@ -78,6 +78,50 @@ class SharedLootrConfigScreenTest {
             assertDoesNotThrow(cancelButton::onPress);
             assertDoesNotThrow(teamsScreen::onClose);
         } finally {
+            SharedLootrConfig.clearRemoteOverride();
+            SharedLootrConfig.updateAndSave(SharedLootrConfig.defaults());
+        }
+    }
+
+    @Test
+    void configScreenEditsLocalConfigWithoutPollutionFromRemoteOverride(@TempDir Path tempDir) {
+        SharedLootrConfig.clearRemoteOverride();
+        SharedLootrConfig.init(tempDir);
+        SharedLootrConfig local = new SharedLootrConfig(SharingMode.GLOBAL, false);
+        SharedLootrConfig.updateAndSave(local);
+
+        try {
+            // Remote server pushes TEAMS + soloPlayersSharePool=true
+            SharedLootrConfig.applyRemoteOverride(SharingMode.TEAMS, true);
+            assertEquals(new SharedLootrConfig(SharingMode.TEAMS, true), SharedLootrConfig.get());
+
+            // Opening the config screen must show local() (GLOBAL, false), NOT remoteOverride
+            SharedLootrConfigScreen screen = assertDoesNotThrow(() -> new SharedLootrConfigScreen(null));
+            screen.width = 400;
+            screen.height = 300;
+            assertDoesNotThrow(() -> screen.init());
+
+            List<? extends GuiEventListener> widgets = screen.children();
+            @SuppressWarnings("unchecked")
+            CycleButton<SharingMode> modeBtn = (CycleButton<SharingMode>) widgets.get(0);
+            @SuppressWarnings("unchecked")
+            CycleButton<Boolean> soloBtn = (CycleButton<Boolean>) widgets.get(1);
+            Button saveButton = (Button) widgets.get(4);
+
+            assertEquals(SharingMode.GLOBAL, modeBtn.getValue());
+            assertFalse(soloBtn.getValue());
+            assertFalse(soloBtn.active);
+
+            // Saving persists local() while keeping remoteOverride intact until disconnect
+            assertDoesNotThrow(saveButton::onPress);
+            assertEquals(local, SharedLootrConfig.local());
+            assertEquals(new SharedLootrConfig(SharingMode.TEAMS, true), SharedLootrConfig.get());
+
+            // Disconnect restores local() cleanly
+            SharedLootrConfig.clearRemoteOverride();
+            assertEquals(local, SharedLootrConfig.get());
+        } finally {
+            SharedLootrConfig.clearRemoteOverride();
             SharedLootrConfig.updateAndSave(SharedLootrConfig.defaults());
         }
     }

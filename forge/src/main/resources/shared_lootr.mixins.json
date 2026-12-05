@@ -7,7 +7,9 @@
     "ForgeChestDataMixin",
     "ForgeMinecartOpenBroadcastMixin",
     "ForgeMinecartOpenedConsumerMixin",
-    "ForgeOpenedProjectionMixin"
+    "ForgeMinecartOpenerProjectionMixin",
+    "ForgeOpenedProjectionMixin",
+    "ForgeShulkerStopOpenProjectionMixin"
   ],
   "client": [
     "client.ForgeBarrelOpenedConsumerMixin",

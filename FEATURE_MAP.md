@@ -1,13 +1,14 @@
-# Shared Lootr 2.0.2 Feature Map
+# Shared Lootr 2.0.3 Feature Map
 
 ## Architecture Overview
 
-Shared Lootr 2.0.2 uses a single unified multi-profile Gradle build (`profiles.json`) targeting **10 golden artifacts** across 5 Minecraft versions (`1.20.1`, `1.21.1`, `26.1.2`, `26.2`, `26.3`) under package `dev.rinchan.sharedlootr`.
+Shared Lootr 2.0.3 uses a single unified multi-profile Gradle build (`profiles.json`) targeting **10 golden artifacts** across 5 Minecraft versions (`1.20.1`, `1.21.1`, `26.1.2`, `26.2`, `26.3`) under package `dev.rinchan.sharedlootr`.
 
 | Module / Layer | Responsibility | Key Files |
 | :--- | :--- | :--- |
-| **Core (`common/src/main`)** | Constants, zero-dependency `SimpleToml` config, pure `LootPoolResolver`, optional reflective `FtbTeamsBridge`, `PlayerPoolResolver` | `SharedLootr.java`, `SharingMode.java`, `SimpleToml.java`, `SharedLootrConfig.java`, `LootPoolResolver.java`, `FtbTeamsBridge.java`, `PlayerPoolResolver.java` |
-| **1.20.1 (`v120` + `fabric/src/v120` + `forge/src/main`)** | Native 1.20.1 `SharedLootrConfigScreen`, server-safe UUID-projection Mixins + isolated `mixin.client` visual Mixins for Lootr `0.7.35.x` | `SharedLootrConfigScreen.java`, `Fabric*Mixin.java`, `Forge*Mixin.java`, `SharedLootrForgeClient.java` |
+| **Core (`common/src/main`)** | Constants, zero-dependency `SimpleToml` config (`local()` vs multiplayer `remoteOverride`), pure `LootPoolResolver`, optional reflective `FtbTeamsBridge`, `PlayerPoolResolver` | `SharedLootr.java`, `SharingMode.java`, `SimpleToml.java`, `SharedLootrConfig.java`, `LootPoolResolver.java`, `FtbTeamsBridge.java`, `PlayerPoolResolver.java` |
+| **S2C Config Sync (All 10 Targets)** | Optional 2-byte `shared_lootr:config_sync` S2C sync on login/host-save, disconnect `clearRemoteOverride()`, client chunk redraw on effective change | `ConfigSyncPayload.java` (`v121`/`v26`), `ForgeConfigSync.java`, `FabricConfigSync.java` (`v120`/`v121plus`), `SharedLootrNeoForge.java`, `SharedLootr*Client.java` |
+| **1.20.1 (`v120` + `fabric/src/v120` + `forge/src/main`)** | Native 1.20.1 `SharedLootrConfigScreen`, full-path server UUID-projection Mixins (chest/barrel/shulker/minecart/sneak) + isolated `mixin.client` visual & barrel-redraw Mixins for Lootr `0.7.35.x` | `SharedLootrConfigScreen.java`, `Fabric*Mixin.java`, `Forge*Mixin.java`, `SharedLootrForgeClient.java` |
 | **1.21.1 (`v121`)** | Official `noobanidus.mods.lootr.common.api.team.ITeamResolver` (`ResourceLocation`) + `LootrTeamConfigMixin` + 1.21.1 `SharedLootrConfigScreen` | `SharedTeamResolver.java`, `LootrTeamConfigMixin.java`, `META-INF/services/...team.ITeamResolver` |
 | **26.1.2 (`v26` + `v26_1_2`)** | Official `noobanidus.mods.lootr.common.api.interfaces.team.ITeamResolver` (`Identifier`) + `LootrTeamConfigMixin` + 26.x `SharedLootrConfigScreen` | `SharedTeamResolver.java`, `LootrTeamConfigMixin.java`, `META-INF/services/...interfaces.team.ITeamResolver` |
 | **26.2 & 26.3 (`v26` + `v26_2`)** | Official `noobanidus.mods.lootr.common.api.interfaces.processor.ITeamResolver` (`Identifier`) + shared `v26` bridge & UI | `SharedTeamResolver.java`, `META-INF/services/...interfaces.processor.ITeamResolver` |
