@@ -98,12 +98,16 @@ class ArchitectureContractTest {
             try (JarFile jar = new JarFile(jarPath.toFile())) {
                 Set<String> allEntries = new HashSet<>();
                 List<JarEntry> mixinJsons = new ArrayList<>();
+                List<String> packagedRefmaps = new ArrayList<>();
                 var entries = jar.entries();
                 while (entries.hasMoreElements()) {
                     JarEntry entry = entries.nextElement();
                     allEntries.add(entry.getName());
                     if (entry.getName().endsWith(".mixins.json")) {
                         mixinJsons.add(entry);
+                    }
+                    if (entry.getName().endsWith(".refmap.json")) {
+                        packagedRefmaps.add(entry.getName());
                     }
                 }
                 assertFalse(mixinJsons.isEmpty(), jarPath.getFileName() + " must contain a *.mixins.json");
@@ -112,6 +116,19 @@ class ArchitectureContractTest {
                     String raw = new String(jar.getInputStream(jsonEntry).readAllBytes(), StandardCharsets.UTF_8);
                     JsonObject obj = JsonParser.parseString(raw).getAsJsonObject();
                     String pkg = obj.get("package").getAsString().replace('.', '/');
+
+                    if (!packagedRefmaps.isEmpty()) {
+                        if (!obj.has("refmap") || obj.get("refmap").getAsString().isBlank()) {
+                            missingInJar.add(jarPath.getFileName() + " (" + jsonEntry.getName()
+                                    + "): JAR contains refmap(s) " + packagedRefmaps + " but mixin config does not declare \"refmap\"");
+                        } else {
+                            String declaredRefmap = obj.get("refmap").getAsString();
+                            if (!packagedRefmaps.contains(declaredRefmap)) {
+                                missingInJar.add(jarPath.getFileName() + " (" + jsonEntry.getName()
+                                        + "): declared refmap \"" + declaredRefmap + "\" not in packaged refmaps " + packagedRefmaps);
+                            }
+                        }
+                    }
 
                     for (String section : List.of("mixins", "client", "server")) {
                         JsonArray arr = obj.getAsJsonArray(section);

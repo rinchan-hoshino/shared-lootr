@@ -63,5 +63,18 @@
     "lootr_version": "1.25.42.124",
     "range": "[26.3,26.4)",
     "fabric_range": "~26.3"
+  },
+  "26.4": {
+    "java": 25,
+    "api": "v26",
+    "resolver": "v26_2",
+    "loaders": ["fabric", "neoforge"],
+    "neo": "26.4.0.21-beta",
+    "fabric_api": "0.169.3+26.4",
+    "lootr_fabric": "lKqn2JqC",
+    "lootr_neoforge": "qCOwcYkF",
+    "lootr_version": "1.26.43.125",
+    "range": "[26.4,26.5)",
+    "fabric_range": "~26.4"
   }
 }

@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.0.4
+
+### Added
+- **Minecraft 26.4 Support**: Added `26.4` (Fabric & NeoForge) targets using Lootr `1.26.43.125` and the `ITeamResolver` SPI, expanding the release matrix to 12 targets (`VersionedConfigScreen` bridges 26.4's single-argument `extractRenderState(GuiGraphicsExtractor)`).
+
+### Fixed
+- **1.20.1 Forge Mixin Refmap Regression (`Lootr failed to load`)**: Explicitly declared `"refmap": "shared_lootr.refmap.json"` in `forge/src/main/resources/shared_lootr.mixins.json` (and `fabric/src/v120/resources/shared_lootr.mixins.json`) so Mixin resolves SRG/Intermediary mappings cleanly in obfuscated production environments, eliminating `InvalidInjectionException` on startup.
+- **Permanent Refmap Contract Guardrails**: Added bidirectional `*.refmap.json` ↔ `*.mixins.json` validation to both `ArchitectureContractTest` and `scripts/build-matrix.py`, and replaced hardcoded version strings in Gradle/build scripts with `mcAtLeast(major, minor)` / tuple comparisons.
+
 ## 2.0.3
 
 ### Fixed

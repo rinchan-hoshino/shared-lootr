@@ -22,6 +22,9 @@ if (resolverLayer != apiLayer) {
     sourceSets.main.java.srcDir root.file("common/src/${resolverLayer}/java")
     sourceSets.main.resources.srcDir root.file("common/src/${resolverLayer}/resources")
 }
+if (apiLayer == 'v26') {
+    sourceSets.main.java.srcDir root.file(root.mcAtLeast(26, 4) ? 'common/src/v26_4/java' : 'common/src/v26_pre4/java')
+}
 sourceSets.test.java.srcDir root.file('common/src/test/java')
 sourceSets.test.compileClasspath += sourceSets.main.compileClasspath
 sourceSets.test.runtimeClasspath += sourceSets.main.runtimeClasspath
@@ -47,7 +50,7 @@ sourceSets.main.resources.srcDir tasks.register('generateModMetadata', ProcessRe
         mod_authors            : root.property('mod_authors'),
         mod_description        : root.property('mod_description'),
         lootr_version          : root.lootr_version,
-        icon_property          : root.minecraft_version in ['26.2', '26.3'] ? 'iconFile' : 'logoFile'
+        icon_property          : root.mcAtLeast(26, 2) ? 'iconFile' : 'logoFile'
     ]
     inputs.properties replaceProperties
     filteringCharset = 'UTF-8'

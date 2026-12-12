@@ -35,6 +35,8 @@ detect_jdk() {
     fi
   fi
   for candidate in \
+    "/opt/homebrew/opt/openjdk@${version}/libexec/openjdk.jdk/Contents/Home" \
+    "/usr/local/opt/openjdk@${version}/libexec/openjdk.jdk/Contents/Home" \
     "/opt/jdks/temurin-${version}" \
     /usr/lib/jvm/temurin-"${version}"-jdk-* \
     /usr/lib/jvm/java-"${version}"-*; do

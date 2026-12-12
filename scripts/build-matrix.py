@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build, audit, and run all 3 hard verification gates across Shared Lootr 2.0.3 targets."""
+"""Build, audit, and run all 3 hard verification gates across all Shared Lootr targets."""
 
 from __future__ import annotations
 
@@ -24,12 +24,22 @@ EXPECTED_LANGS = [
     "assets/shared_lootr/lang/ja_jp.json",
 ]
 
-EXPECTED_SERVICES = {
-    "1.21.1": "META-INF/services/noobanidus.mods.lootr.common.api.team.ITeamResolver",
-    "26.1.2": "META-INF/services/noobanidus.mods.lootr.common.api.interfaces.team.ITeamResolver",
-    "26.2": "META-INF/services/noobanidus.mods.lootr.common.api.interfaces.processor.ITeamResolver",
-    "26.3": "META-INF/services/noobanidus.mods.lootr.common.api.interfaces.processor.ITeamResolver",
-}
+def parse_mc_version(mc_version: str) -> tuple[int, int]:
+    parts = mc_version.split(".")
+    major = int(parts[0]) if len(parts) > 0 else 0
+    minor = int(parts[1]) if len(parts) > 1 else 0
+    return (major, minor)
+
+
+def expected_service_entry(mc_version: str) -> str | None:
+    ver = parse_mc_version(mc_version)
+    if ver < (1, 21):
+        return None
+    if ver < (26, 0):
+        return "META-INF/services/noobanidus.mods.lootr.common.api.team.ITeamResolver"
+    if ver < (26, 2):
+        return "META-INF/services/noobanidus.mods.lootr.common.api.interfaces.team.ITeamResolver"
+    return "META-INF/services/noobanidus.mods.lootr.common.api.interfaces.processor.ITeamResolver"
 
 FORBIDDEN_ENTRIES = (
     "rinlib",
@@ -65,8 +75,8 @@ def resolve_java_home(java_version: int) -> str | None:
 def run_gradle(args: list[str], java_version: int | None = None) -> None:
     env = os.environ.copy()
     if java_version is not None:
-        # fabric-loom 1.14+ requires Gradle itself to run on Java 21+, while Java 17 is used via toolchain.
-        daemon_java = max(java_version, 21)
+        # fabric-loom 1.20+ requires Gradle itself to run on Java 25+, while Java 17/21 are used via toolchain.
+        daemon_java = max(java_version, 25)
         java_home = resolve_java_home(daemon_java)
         if java_home:
             env["JAVA_HOME"] = java_home
@@ -77,6 +87,7 @@ def run_gradle(args: list[str], java_version: int | None = None) -> None:
         str(ROOT / "gradlew"),
         "--no-daemon",
         "--console=plain",
+        "--max-workers=2",
         f"-Dorg.gradle.java.installations.fromEnv={from_env}",
         *args,
     ]
@@ -113,6 +124,18 @@ def audit_jar(jar_path: Path, mc_version: str, loader: str) -> None:
             if pack_meta.get("pack", {}).get("pack_format") == 15:
                 raise RuntimeError(f"{jar_path.name} must NOT contain pack_format == 15 pack.mcmeta")
 
+        refmaps = sorted(n for n in names if n.endswith(".refmap.json"))
+        if refmaps:
+            mixin_jsons = sorted(n for n in names if n.endswith(".mixins.json"))
+            for mixin_json in mixin_jsons:
+                mixin_cfg = json.loads(zf.read(mixin_json).decode("utf-8"))
+                declared_refmap = mixin_cfg.get("refmap")
+                if not declared_refmap or declared_refmap not in refmaps:
+                    raise RuntimeError(
+                        f"{jar_path.name} contains refmap(s) {refmaps} but {mixin_json} "
+                        f"declares refmap={declared_refmap!r}"
+                    )
+
     for forbidden in FORBIDDEN_ENTRIES:
         leaked = [n for n in names if forbidden in n]
         if leaked:
@@ -126,7 +149,7 @@ def audit_jar(jar_path: Path, mc_version: str, loader: str) -> None:
     elif loader == "neoforge":
         required.append("META-INF/neoforge.mods.toml")
 
-    service_entry = EXPECTED_SERVICES.get(mc_version)
+    service_entry = expected_service_entry(mc_version)
     if service_entry:
         required.append(service_entry)
 

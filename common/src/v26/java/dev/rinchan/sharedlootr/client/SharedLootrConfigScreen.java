@@ -11,7 +11,7 @@ import net.minecraft.network.chat.Component;
 /**
  * Native zero-dependency configuration screen for Minecraft 26.x.
  */
-public final class SharedLootrConfigScreen extends Screen {
+public final class SharedLootrConfigScreen extends VersionedConfigScreen {
     private final Screen parent;
     private SharingMode sharingMode;
     private boolean soloPlayersSharePool;
@@ -91,8 +91,7 @@ public final class SharedLootrConfigScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+    protected void renderContent(GuiGraphicsExtractor graphics) {
         graphics.centeredText(this.font, this.title, this.width / 2, 20, 0xFFFFFFFF);
         Component desc = Component.translatable(this.sharingMode == SharingMode.TEAMS
                 ? "screen.shared_lootr.mode_desc.teams"

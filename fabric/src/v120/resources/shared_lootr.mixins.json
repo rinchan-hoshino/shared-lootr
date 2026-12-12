@@ -3,6 +3,7 @@
   "minVersion": "0.8",
   "package": "dev.rinchan.sharedlootr.mixin",
   "compatibilityLevel": "JAVA_17",
+  "refmap": "shared_lootr.refmap.json",
   "mixins": [
     "FabricChestDataMixin",
     "FabricMinecartOpenBroadcastMixin",
